@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Переміщення об'єктів</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        #area {
+            width: 700px;
+            height: 400px;
+            margin: 20px auto;
+            border: 2px solid #333;
+            background-color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .object {
+            width: 80px;
+            height: 80px;
+            position: absolute;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+        }
+
+        #object1 {
+            background-color: red;
+            left: 50px;
+            top: 50px;
+        }
+
+        #object2 {
+            background-color: blue;
+            left: 200px;
+            top: 120px;
+        }
+
+        #object3 {
+            background-color: green;
+            left: 350px;
+            top: 200px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Переміщення трьох об'єктів</h1>
+    <p>Перетягуйте кольорові квадрати мишкою.</p>
+
+    <div id="area">
+        <div class="object" id="object1"></div>
+        <div class="object" id="object2"></div>
+        <div class="object" id="object3"></div>
+    </div>
+
+    <script>
+        const area = document.getElementById("area");
+        const objects = document.querySelectorAll(".object");
+
+        objects.forEach(object => {
+            let isDragging = false;
+            let offsetX = 0;
+            let offsetY = 0;
+
+            object.addEventListener("pointerdown", event => {
+                event.preventDefault();
+
+                isDragging = true;
+
+                const rect = object.getBoundingClientRect();
+
+                offsetX = event.clientX - rect.left;
+                offsetY = event.clientY - rect.top;
+
+                object.setPointerCapture(event.pointerId);
+                object.style.cursor = "grabbing";
+            });
+
+            object.addEventListener("pointermove", event => {
+                if (!isDragging) return;
+
+                const areaRect = area.getBoundingClientRect();
+
+                let x = event.clientX - areaRect.left
+                    - area.clientLeft - offsetX;
+
+                let y = event.clientY - areaRect.top
+                    - area.clientTop - offsetY;
+
+                x = Math.max(0, Math.min(x,
+                    area.clientWidth - object.offsetWidth));
+
+                y = Math.max(0, Math.min(y,
+                    area.clientHeight - object.offsetHeight));
+
+                object.style.left = x + "px";
+                object.style.top = y + "px";
+            });
+
+            function stopDragging() {
+                isDragging = false;
+                object.style.cursor = "grab";
+            }
+
+            object.addEventListener("pointerup", stopDragging);
+            object.addEventListener("pointercancel", stopDragging);
+        });
+    </script>
+
+</body>
+</html>
